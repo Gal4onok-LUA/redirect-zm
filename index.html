@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Карта ресурсов для студенческих семей в Челябинске</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --text: #16202a;
+      --muted: #52606d;
+      --line: #d9e2ec;
+      --accent: #0f5cc0;
+      --accent-soft: #e8f1fc;
+      --ok: #137333;
+      --ok-soft: #e6f4ea;
+      --warn: #b06000;
+      --warn-soft: #fef7e0;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+      line-height: 1.2;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+    }
+
+    h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .subtitle {
+      margin: 0 0 14px;
+      color: var(--muted);
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+
+    .search-bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .search-bar { grid-template-columns: 1fr; }
+    }
+
+    input[type="search"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    button {
+      padding: 10px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #fff;
+      color: var(--accent);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 840px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #eef2f6;
+      cursor: pointer;
+    }
+
+    .check-item:last-of-type { border-bottom: 0; }
+    .check-item input { margin-top: 4px; transform: scale(1.1); }
+
+    .result-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 0.94rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    label.field {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .item-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    footer { margin-top: 20px; font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Карта ресурсов для студенческих семей в Челябинске</h1>
+      <p class="subtitle">
+        Ежедневный навигатор по выплатам 2026 года (Закон № 131-ЗО), комнатам матери и ребёнка в вузах и УСЗН во всех 7 районах города.
+      </p>
+
+      <div class="status-row">
+        <span id="freshness-badge" class="badge">Проверяем data/latest.json…</span>
+        <button id="reload-json-btn" class="secondary" type="button">Обновить статус</button>
+      </div>
+
+      <div class="search-bar">
+        <input id="search-input" type="search" placeholder="Поиск: аренда, МиР, Курчатовский, ЮУрГУ, 131-ЗО, УСЗН…" />
+        <button id="online-search-btn" type="button">Скопировать запрос для проверки</button>
+        <button id="reset-state-btn" class="secondary" type="button">Сбросить сохранённое</button>
+      </div>
+      <div id="online-query-hint" class="muted" style="margin-top: 8px;"></div>
+
+      <div class="chips" id="category-chips">
+        <button class="chip active" type="button" data-cat="all">Все категории</button>
+        <button class="chip" type="button" data-cat="benefit">Выплаты</button>
+        <button class="chip" type="button" data-cat="university">Вузы Челябинска</button>
+        <button class="chip" type="button" data-cat="uszn">УСЗН по районам</button>
+        <button class="chip" type="button" data-cat="office">Ведомства и МФЦ</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-value" id="kpi-capital">1 081 600 ₽</div>
+        <div>Студенческий (семейный) капитал</div>
+        <div class="muted">Доход не учитывается; +20% за второго ребёнка до 24 лет</div>
+      </div>
+      <div class="card">
+        <div class="kpi-value">до 25 000 ₽/мес.</div>
+        <div>Компенсация найма в городских округах</div>
+        <div class="muted">До 15 000 ₽/мес. в муниципальных районах (договор от 1 года)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-value" id="kpi-birth">7 154 ₽</div>
+        <div>Областное пособие при рождении</div>
+        <div class="muted">Подача до 12 месяцев, зачисление на карту «Мир»</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Проверка права на студенческий капитал</h2>
+        <div id="checklist">
+          <label class="check-item">
+            <input type="checkbox" data-cond="c1" />
+            <span>Первый ребёнок родился с 1 января 2024 года.</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-cond="c2" />
+            <span>На дату рождения первенца матери не исполнилось 24 года.</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-cond="c3" />
+            <span>У родителей и ребёнка есть гражданство РФ.</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-cond="c4" />
+            <span>Оба родителя (или единственный родитель) впервые учатся очно в вузе или СПО Челябинской области.</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-cond="c5" />
+            <span>Есть постоянная регистрация по месту жительства в Челябинской области (временная не подходит).</span>
+          </label>
+        </div>
+        <div id="checklist-result" class="result-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>Сроки и дедлайны по дате рождения</h2>
+        <label class="field" for="birth-date">Дата рождения первенца (сохраняется автоматически)</label>
+        <input id="birth-date" type="date" />
+        <div id="deadlines-result" class="result-box"></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 16px;">
+      <h2>Калькулятор компенсации аренды и остатка капитала</h2>
+      <div class="form-grid">
+        <div>
+          <label class="field" for="area-type">Населённый пункт</label>
+          <select id="area-type">
+            <option value="city">Городской округ (лимит 25 000 ₽/мес.)</option>
+            <option value="district">Муниципальный район (лимит 15 000 ₽/мес.)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="rent-price">Аренда по договору, ₽/мес.</label>
+          <input id="rent-price" type="number" min="0" step="500" value="22000" />
+        </div>
+        <div>
+          <label class="field" for="rent-months">Срок компенсации, месяцев</label>
+          <input id="rent-months" type="number" min="1" max="120" step="1" value="12" />
+        </div>
+        <div style="display:flex; align-items:flex-end; padding-bottom:8px;">
+          <label style="display:flex; gap:8px; align-items:center; cursor:pointer;">
+            <input id="second-child-bonus" type="checkbox" />
+            <span>Второй ребёнок до 24 лет (+20% к капиталу)</span>
+          </label>
+        </div>
+      </div>
+      <div id="rent-result" class="result-box"></div>
+    </section>
+
+    <section>
+      <h2>Меры поддержки и точки обращения</h2>
+      <div id="directory-grid" class="items-grid"></div>
+    </section>
+
+    <footer>
+      Информационный проект «Карта ресурсов для студенческих семей в Челябинске» · Данные 2026 года с автосверкой через GitHub Actions (./data/latest.json).
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "chel_student_family_map_v1";
+
+    const DEFAULT_AMOUNTS = {
+      student_capital: 1081600,
+      birth_lump_sum: 7154,
+    };
+
+    const STATIC_DIRECTORY = [
+      {
+        id: "cap",
+        category: "benefit",
+        title: "Студенческий (семейный) капитал",
+        sourceKey: "student_capital",
+        text: "Жильё в области, компенсация аренды (до 25 000 ₽ в городе / 15 000 ₽ в районе при договоре от 1 года), ежеквартальная выплата, образование, детсад или медицина. Подача: Госуслуги, МФЦ (122, кнопка 8) или УСЗН.",
+        sourceNote: "minsoc.gov74.ru",
+      },
+      {
+        id: "birth",
+        category: "benefit",
+        title: "Областное единовременное пособие при рождении",
+        sourceKey: "birth_lump_sum",
+        text: "Подать заявление нужно не позднее 12 месяцев со дня рождения или усыновления. Перечисление на счёт с картой «Мир» не позднее 26-го числа следующего месяца.",
+        sourceNote: "minsoc.gov74.ru",
+      },
+      {
+        id: "minsoc",
+        category: "office",
+        title: "Министерство социальных отношений Челябинской области",
+        amountLabel: "ул. Воровского, 30",
+        text: "Официальные регламенты региональных мер поддержки, Закон № 131-ЗО и разъяснения по выплатам студенческим семьям.",
+        sourceNote: "minsoc.gov74.ru",
+      },
+      {
+        id: "mfc",
+        category: "office",
+        title: "МФЦ Челябинской области",
+        amountLabel: "Тел. 122, кнопка 8",
+        text: "Приём заявлений на студенческий капитал и региональные пособия по предварительной записи и в порядке очереди.",
+        sourceNote: "mfc74.ru",
+      },
+      {
+        id: "uni-hint",
+        category: "university",
+        title: "Вузы и СПО Челябинска (справка об очном обучении)",
+        amountLabel: "Очная форма",
+        text: "Уточните в деканате и профкоме график работы комнаты матери и ребёнка и форму справки об очном обучении для УСЗН.",
+        sourceNote: "gov74.ru",
+      },
+      {
+        id: "uszn-hint",
+        category: "uszn",
+        title: "УСЗН во всех 7 районах Челябинска",
+        amountLabel: "По месту регистрации",
+        text: "Калининский, Курчатовский, Ленинский, Металлургический, Советский, Тракторозаводский и Центральный районы — обращение строго по постоянной регистрации.",
+        sourceNote: "gov74.ru",
+      },
+    ];
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    const state = Object.assign(
+      {
+        checks: { c1: false, c2: false, c3: false, c4: false, c5: false },
+        birthDate: "",
+        areaType: "city",
+        rentPrice: 22000,
+        rentMonths: 12,
+        secondChildBonus: false,
+        category: "all",
+        query: "",
+      },
+      loadState()
+    );
+
+    let liveMeta = {
+      checkedAt: null,
+      items: {
+        student_capital: { amount: DEFAULT_AMOUNTS.student_capital, status: "local_default" },
+        birth_lump_sum: { amount: DEFAULT_AMOUNTS.birth_lump_sum, status: "local_default" },
+      },
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Игнорируем ошибку квоты хранилища
+      }
+    }
+
+    function fmtRub(n) {
+      return `${Math.round(n).toLocaleString("ru-RU")} ₽`;
+    }
+
+    function addMonths(dateStr, months) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setMonth(dt.getMonth() + months);
+      return dt;
+    }
+
+    function addYears(dateStr, years) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return new Date(y + years, m - 1, d);
+    }
+
+    function fmtDate(dt) {
+      return dt.toLocaleDateString("ru-RU", { day: "2-digit", month: "long", year: "numeric" });
+    }
+
+    function getBaseCapital() {
+      const raw = liveMeta.items?.student_capital?.amount || DEFAULT_AMOUNTS.student_capital;
+      return state.secondChildBonus ? Math.round(raw * 1.2) : raw;
+    }
+
+    function renderChecklist() {
+      const values = Object.values(state.checks);
+      const done = values.filter(Boolean).length;
+      const box = document.getElementById("checklist-result");
+
+      if (done === 5) {
+        box.innerHTML = `<strong>Отмечено 5 из 5 условий.</strong> Базовые требования выполнены: можно планировать распоряжение капиталом <strong>${fmtRub(getBaseCapital())}</strong> через 3 месяца после рождения первенца.`;
+      } else {
+        box.innerHTML = `<strong>Отмечено ${done} из 5 обязательных условий.</strong> Для студенческого капитала нужны все 5 пунктов, но областное пособие <strong>${fmtRub(liveMeta.items?.birth_lump_sum?.amount || DEFAULT_AMOUNTS.birth_lump_sum)}</strong> доступно независимо от этого чек-листа.`;
+      }
+    }
+
+    function renderDeadlines() {
+      const box = document.getElementById("deadlines-result");
+      if (!state.birthDate) {
+        box.innerHTML = "Укажите дату рождения первенца — рассчитаем открытие распоряжения капиталом (+3 мес.), крайний срок областного пособия (+12 мес.) и 10-летний срок действия.";
+        return;
+      }
+
+      const openCapital = addMonths(state.birthDate, 3);
+      const birthDeadline = addMonths(state.birthDate, 12);
+      const tenYears = addYears(state.birthDate, 10);
+      const now = new Date();
+      const daysToBirthDeadline = Math.ceil((birthDeadline - now) / 86400000);
+      const deadlineNote =
+        daysToBirthDeadline >= 0
+          ? `осталось ${daysToBirthDeadline} дн.`
+          : `срок прошёл ${Math.abs(daysToBirthDeadline)} дн. назад`;
+
+      box.innerHTML =
+        `<div><strong>Распоряжение капиталом (+3 мес.):</strong> с ${fmtDate(openCapital)}</div>` +
+        `<div><strong>Дедлайн областного пособия (+12 мес.):</strong> до ${fmtDate(birthDeadline)} (${deadlineNote})</div>` +
+        `<div><strong>Срок распоряжения капиталом (+10 лет):</strong> до ${fmtDate(tenYears)}</div>`;
+    }
+
+    function renderRentCalc() {
+      const limit = state.areaType === "city" ? 25000 : 15000;
+      const rent = Math.max(0, Number(state.rentPrice) || 0);
+      const months = Math.min(120, Math.max(1, Number(state.rentMonths) || 1));
+      const monthlyComp = Math.min(rent, limit);
+      const monthlyOutOfPocket = Math.max(0, rent - monthlyComp);
+      const capital = getBaseCapital();
+      const totalPlanned = monthlyComp * months;
+      const coveredByCapital = Math.min(capital, totalPlanned);
+      const remainder = Math.max(0, capital - coveredByCapital);
+      const maxMonthsOnCapital = monthlyComp > 0 ? Math.floor(capital / monthlyComp) : 0;
+
+      document.getElementById("rent-result").innerHTML =
+        `<div><strong>Компенсация в месяц:</strong> ${fmtRub(monthlyComp)} (доплата из своих: ${fmtRub(monthlyOutOfPocket)})</div>` +
+        `<div><strong>За ${months} мес. спишется из капитала:</strong> ${fmtRub(coveredByCapital)} · <strong>Остаток:</strong> ${fmtRub(remainder)}</div>` +
+        `<div><strong>При такой аренде капитала хватит на:</strong> ${maxMonthsOnCapital} мес.</div>`;
+    }
+
+    function renderDirectory() {
+      const q = state.query.trim().toLowerCase();
+      const grid = document.getElementById("directory-grid");
+      const filtered = STATIC_DIRECTORY.filter((item) => {
+        const catOk = state.category === "all" || item.category === state.category;
+        const textOk = !q || `${item.title} ${item.text} ${item.amountLabel || ""}`.toLowerCase().includes(q);
+        return catOk && textOk;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card">По запросу «${state.query}» совпадений в локальной базе нет — нажмите «Скопировать запрос для проверки» выше.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((item) => {
+          const liveItem = item.sourceKey ? liveMeta.items?.[item.sourceKey] : null;
+          const topRight = liveItem ? fmtRub(liveItem.amount) : item.amountLabel || "";
+          const statusText = liveItem ? `Статус: ${liveItem.status}` : "Справочная карточка";
+          return `
+            <article class="card item-card">
+              <div>
+                <div class="item-meta">
+                  <span>${statusText}</span>
+                  <strong>${topRight}</strong>
+                </div>
+                <h3>${item.title}</h3>
+                <p class="muted">${item.text}</p>
+              </div>
+              <div class="muted">Источник: ${item.sourceNote}</div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderKpis() {
+      const cap = liveMeta.items?.student_capital?.amount || DEFAULT_AMOUNTS.student_capital;
+      const birth = liveMeta.items?.birth_lump_sum?.amount || DEFAULT_AMOUNTS.birth_lump_sum;
+      document.getElementById("kpi-capital").textContent = fmtRub(cap);
+      document.getElementById("kpi-birth").textContent = fmtRub(birth);
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderChecklist();
+      renderDeadlines();
+      renderRentCalc();
+      renderDirectory();
+    }
+
+    async function fetchLatestJson() {
+      const badge = document.getElementById("freshness-badge");
+      try {
+        const res = await fetch(`./data/latest.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        liveMeta = {
+          checkedAt: data.checkedAt || null,
+          items: Object.assign({}, liveMeta.items, data.items || {}),
+        };
+        const dtText = data.checkedAt
+          ? new Date(data.checkedAt).toLocaleString("ru-RU", { timeZone: "Asia/Yekaterinburg" })
+          : "неизвестно";
+        badge.className = "badge ok";
+        badge.textContent = `Онлайн-сверка: ${dtText} (Челябинск)`;
+      } catch {
+        badge.className = "badge warn";
+        badge.textContent = "Файл data/latest.json не найден — показаны базовые суммы 2026 года";
+      }
+      renderAll();
+    }
+
+    function bindControls() {
+      document.querySelectorAll('#checklist input[type="checkbox"]').forEach((el) => {
+        const key = el.dataset.cond;
+        el.checked = Boolean(state.checks[key]);
+        el.addEventListener("change", () => {
+          state.checks[key] = el.checked;
+          saveState();
+          renderChecklist();
+        });
+      });
+
+      const birthInput = document.getElementById("birth-date");
+      birthInput.value = state.birthDate;
+      birthInput.addEventListener("change", () => {
+        state.birthDate = birthInput.value;
+        saveState();
+        renderDeadlines();
+      });
+
+      const areaSelect = document.getElementById("area-type");
+      areaSelect.value = state.areaType;
+      areaSelect.addEventListener("change", () => {
+        state.areaType = areaSelect.value;
+        saveState();
+        renderRentCalc();
+      });
+
+      const rentPrice = document.getElementById("rent-price");
+      rentPrice.value = state.rentPrice;
+      rentPrice.addEventListener("input", () => {
+        state.rentPrice = Number(rentPrice.value) || 0;
+        saveState();
+        renderRentCalc();
+      });
+
+      const rentMonths = document.getElementById("rent-months");
+      rentMonths.value = state.rentMonths;
+      rentMonths.addEventListener("input", () => {
+        state.rentMonths = Number(rentMonths.value) || 1;
+        saveState();
+        renderRentCalc();
+      });
+
+      const bonusCheckbox = document.getElementById("second-child-bonus");
+      bonusCheckbox.checked = Boolean(state.secondChildBonus);
+      bonusCheckbox.addEventListener("change", () => {
+        state.secondChildBonus = bonusCheckbox.checked;
+        saveState();
+        renderChecklist();
+        renderRentCalc();
+      });
+
+      const searchInput = document.getElementById("search-input");
+      searchInput.value = state.query;
+      searchInput.addEventListener("input", () => {
+        state.query = searchInput.value;
+        saveState();
+        renderDirectory();
+      });
+
+      document.querySelectorAll("#category-chips .chip").forEach((chip) => {
+        chip.classList.toggle("active", chip.dataset.cat === state.category);
+        chip.addEventListener("click", () => {
+          state.category = chip.dataset.cat;
+          document.querySelectorAll("#category-chips .chip").forEach((c) => {
+            c.classList.toggle("active", c.dataset.cat === state.category);
+          });
+          saveState();
+          renderDirectory();
+        });
+      });
+
+      document.getElementById("online-search-btn").addEventListener("click", async () => {
+        const q = state.query.trim() || "студенческий семейный капитал Челябинская область 131-ЗО";
+        const prepared = `${q} site:gov74.ru OR site:sfr.gov.ru`;
+        const hint = document.getElementById("online-query-hint");
+        try {
+          await navigator.clipboard.writeText(prepared);
+          hint.textContent = `Скопировано для поиска: ${prepared}`;
+        } catch {
+          hint.textContent = `Запрос для поиска: ${prepared}`;
+        }
+      });
+
+      document.getElementById("reload-json-btn").addEventListener("click", fetchLatestJson);
+
+      document.getElementById("reset-state-btn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      });
+    }
+
+    bindControls();
+    renderAll();
+    fetchLatestJson();
+  </script>
+</body>
+</html>
